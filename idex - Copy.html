@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="Fenrir bio site — D4C Edition">
+  <meta name="theme-color" content="#050505">
+  <title>Fenrir | therealgracehimself</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════════════════
+       1. RESET & BASE
+    ══════════════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #050505;
+      --panel: rgba(15, 15, 17, 0.92);
+      --panel-strong: rgba(10, 10, 12, 0.96);
+      --line: rgba(227, 229, 232, 0.18);
+      --line-strong: rgba(227, 229, 232, 0.42);
+      --line-soft: rgba(255, 255, 255, 0.08);
+      --text: #f4f5f7;
+      --muted: #adb3bc;
+      --silver: #dce1e7;
+      --titanium: #8f98a3;
+      --steel: #5d6670;
+      --shadow: 0 18px 55px rgba(0, 0, 0, 0.34);
+      --theme-color: #ff2a7a; /* D4C Magenta Pink */
+    }
+
+    html, body { height: 100%; background: var(--bg); scroll-behavior: smooth; }
+    body { min-height: 100vh; color: var(--text); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+    /* ══════════════════════════════════════════════════
+       2. BACKGROUND ANIMATIONS
+    ══════════════════════════════════════════════════ */
+    body::before {
+      content: ""; position: fixed; inset: 0;
+      background: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.015) 50%, transparent 100%),
+                  linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 18%);
+      pointer-events: none; z-index: 0; animation: screenDrift 16s linear infinite;
+    }
+    .noise, .edge-glow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .noise {
+      opacity: 0.08;
+      background-image: radial-gradient(circle at 20% 20%, #ffffff 0 0.6px, transparent 0.7px),
+                        radial-gradient(circle at 70% 40%, #ffffff 0 0.5px, transparent 0.6px);
+      background-size: 180px 180px, 240px 240px; animation: dustShift 22s linear infinite;
+    }
+    .edge-glow { top: 12vh; width: 34vw; height: 44vh; filter: blur(80px); opacity: 0.12; }
+    .edge-glow-left { left: -10vw; background: radial-gradient(circle, rgba(236, 239, 244, 0.18), transparent 68%); }
+    .edge-glow-right { right: -10vw; background: radial-gradient(circle, rgba(123, 131, 141, 0.24), transparent 68%); }
+
+    /* ══════════════════════════════════════════════════
+       3. SPLASH SCREEN (ENTRANCE)
+    ══════════════════════════════════════════════════ */
+    .splash-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000000; z-index: 10000;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: opacity 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .splash-overlay.fade-out { opacity: 0; pointer-events: none; }
+    .click-trigger {
+      font-family: 'Cinzel', serif; font-size: clamp(2rem, 10vw, 4.5rem); letter-spacing: 0.3em;
+      text-transform: uppercase; color: rgba(255, 255, 255, 0.78); background: none; border: none; cursor: pointer;
+      animation: pulseText 1.9s infinite alternate; text-shadow: 0 0 22px rgba(255,255,255,0.35);
+    }
+
+    /* ══════════════════════════════════════════════════
+       4. MAIN PAGE REVEAL
+    ══════════════════════════════════════════════════ */
+    .page {
+      position: relative; z-index: 2; width: min(1190px, calc(100% - 32px)); margin: 0 auto; padding: 30px 0 70px;
+      opacity: 0; transform: translateY(18px); filter: blur(12px);
+      transition: opacity 0.9s ease, transform 0.9s ease, filter 0.9s ease;
+    }
+    .page.reveal-entrance { opacity: 1; transform: translateY(0); filter: blur(0); }
+    .page.reveal-entrance .hero { animation: riseGentle 0.85s ease-out forwards; }
+    .page.reveal-entrance .spotlight { animation: riseGentle 0.85s ease-out 0.12s forwards; }
+    .page.reveal-entrance .panel { animation: riseGentle 0.8s ease-out forwards; animation-delay: calc(0.1s * var(--order, 1)); }
+
+    /* ══════════════════════════════════════════════════
+       5. UI PANELS & FRAMES 
+    ══════════════════════════════════════════════════ */
+    .frame, .panel {
+      position: relative; border: 1px solid var(--line);
+      background: linear-gradient(160deg, rgba(255,255,255,0.03) 0%, transparent 28%), var(--panel);
+      box-shadow: var(--shadow); overflow: hidden; border-radius: 4px;
+      transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+    }
+    
+    .frame::before, .frame::after, .panel::before, .panel::after {
+      content: ""; position: absolute; width: 18px; height: 18px; pointer-events: none;
+      transition: all 0.4s ease; animation: cornerBlink 5s ease-in-out infinite; z-index: 5;
+    }
+    .frame::before, .panel::before { top: 12px; left: 12px; border-top: 2px solid var(--line-strong); border-left: 2px solid var(--line-strong); }
+    .frame::after, .panel::after { right: 12px; bottom: 12px; border-right: 2px solid var(--line-strong); border-bottom: 2px solid var(--line-strong); animation-delay: 2.5s; }
+
+    .frame:hover, .panel:hover {
+      border-color: rgba(255, 42, 122, 0.4); transform: translateY(-3px);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255, 42, 122, 0.1);
+    }
+    .frame:hover::before, .frame:hover::after, .panel:hover::before, .panel:hover::after {
+      border-color: var(--theme-color);
+      box-shadow: 0 0 15px var(--theme-color), inset 0 0 15px var(--theme-color);
+      filter: drop-shadow(0 0 8px #ffffff); opacity: 1; width: 22px; height: 22px;
+    }
+
+    /* PENTAGRAM MARK ⛧ */
+    .pentagram-mark {
+      position: absolute; top: 10px; right: 14px; font-size: 38px; color: var(--silver);
+      opacity: 0.15; pointer-events: none; font-family: 'Arial', sans-serif;
+      animation: wolfBreath 7s ease-in-out infinite; transition: all 0.4s ease;
+    }
+    .frame:hover .pentagram-mark, .panel:hover .pentagram-mark {
+      opacity: 0.8; color: var(--theme-color); text-shadow: 0 0 15px var(--theme-color), 0 0 30px #ffffff;
+    }
+
+    /* ══════════════════════════════════════════════════
+       6. HERO SECTION & PFP AURA (WHITE)
+    ══════════════════════════════════════════════════ */
+    .hero {
+      display: flex; flex-direction: column; align-items: center; text-align: center; padding: 45px 32px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.045) 0%, transparent 46%),
+                  linear-gradient(180deg, rgba(105, 110, 118, 0.1) 0%, transparent 55%), var(--panel-strong);
+    }
+    .hero-crest {
+      position: relative; display: flex; justify-content: center; align-items: center;
+      margin: 10px auto 25px auto; width: 100%; min-height: 250px;
+    }
+    .sigil-frame { position: absolute; width: 310px; height: 310px; pointer-events: none; }
+    .sigil-frame span { position: absolute; inset: 0; border: 1px solid rgba(210,218,226,0.13); clip-path: polygon(50% 0%,84% 12%,100% 50%,84% 88%,50% 100%,16% 88%,0% 50%,16% 12%); }
+    .sigil-frame span:nth-child(1) { animation: sigilRotate 24s linear infinite; }
+    .sigil-frame span:nth-child(2) { inset: 28px; border-color: rgba(130,140,150,0.18); animation: sigilRotateReverse 18s linear infinite; }
+    .sigil-frame span:nth-child(3) { inset: 56px; border-color: rgba(240,244,248,0.14); animation: sigilPulse 7s ease-in-out infinite; }
+
+    /* WHITE AURA */
+    .avatar-shell {
+      position: relative; width: 200px; height: 200px; padding: 6px;
+      background: transparent; z-index: 4;
+      clip-path: polygon(50% 0%,84% 12%,100% 50%,84% 88%,50% 100%,16% 88%,0% 50%,16% 12%);
+      animation: avatarFloat 7.5s ease-in-out infinite; 
+      filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.4)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
+    }
+    
+    .avatar { width: 100%; height: 100%; object-fit: cover; clip-path: inherit; border: 1px solid var(--line-strong); display: block; }
+    
+    /* Fixed Fallback logic */
+    .avatar-fallback { 
+      width: 100%; height: 100%; clip-path: inherit; border: 1px solid var(--line-strong);
+      background: linear-gradient(180deg, #1a1b1e, #07070a); color: var(--silver); 
+      font-family: 'UnifrakturCook', serif; font-size: 4rem; 
+      display: none; /* مخفي بشكل افتراضي */
+    }
+    .avatar-fallback.show {
+      display: grid; place-items: center;
+    }
+
+    .eyebrow { font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--silver); margin-bottom: 12px; }
+    h1 { font-family: 'UnifrakturCook', serif; font-size: clamp(3.5rem, 9vw, 6.5rem); line-height: 0.9; color: #fff; animation: titlePulse 7s ease-in-out infinite; }
+    .hero-subtitle { margin-top: 18px; color: var(--muted); font-size: 0.95rem; font-style: italic; border-left: 2px solid var(--line-strong); padding-left: 14px; }
+    
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; justify-content: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.025); color: var(--silver);
+      font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; animation: pillFloat 6s ease-in-out infinite;
+    }
+    .pill:hover { border-color: var(--theme-color); transform: translateY(-3px); box-shadow: 0 0 10px rgba(255, 42, 122, 0.2); color: #fff;}
+    .pill-soft { color: var(--muted); }
+    .pill[data-status="online"] { border-color: rgba(200,212,224,0.55); color: #fff; }
+
+    /* ══════════════════════════════════════════════════
+       7. SOCIAL LINKS
+    ══════════════════════════════════════════════════ */
+    .spotlight { margin-top: 16px; padding: 26px; }
+    .section-head { margin-bottom: 20px; }
+    .kicker { color: var(--silver); font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; font-family: "Cinzel", serif; margin-bottom: 5px; }
+    h2 { font-size: 1.8rem; text-transform: uppercase; font-family: "Cinzel", serif; }
+
+    .social-showcase { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .social-glyph {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      min-height: 120px; border: 1px solid var(--line); color: var(--silver); text-decoration: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 42%), rgba(255, 255, 255, 0.02);
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+      transition: all 0.3s ease; font-family: "Cinzel", serif; position: relative;
+    }
+    .social-glyph svg { width: 34px; height: 34px; fill: currentColor; transition: transform 0.3s ease; }
+    .social-glyph:hover { transform: translateY(-4px) scale(1.02); border-color: var(--theme-color); color: #fff; box-shadow: inset 0 0 20px rgba(255, 42, 122, 0.2);}
+    .social-glyph:hover svg { transform: scale(1.1) rotate(5deg); filter: drop-shadow(0 0 15px var(--theme-color)); }
+    .social-name { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--steel); transition: color 0.3s ease; }
+    .social-glyph:hover .social-name { color: #fff; text-shadow: 0 0 8px var(--theme-color);}
+
+    /* ══════════════════════════════════════════════════
+       8. PANELS (PRESENCE, SPOTIFY, GAME)
+    ══════════════════════════════════════════════════ */
+    .panel-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-top: 16px; }
+    .panel { padding: 26px; }
+    .panel-wide { grid-column: span 12; }
+    .panel-tall { grid-column: span 6; }
+
+    .presence-layout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .metric-block { padding: 18px; border: 1px solid var(--line-soft); background: rgba(255, 255, 255, 0.015); border-radius: 4px; transition: border-color 0.3s ease;}
+    .metric-block:hover { border-color: rgba(255, 42, 122, 0.3); }
+    .stat-label { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+    .display-line { font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--silver); line-height: 1.4;}
+    .display-line-small { font-size: 1.1rem; }
+
+    .media-block { display: grid; grid-template-columns: 100px 1fr; gap: 20px; align-items: center; }
+    .art-frame { position: relative; width: 100px; aspect-ratio: 1; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); border-radius: 4px; overflow: hidden; }
+    #spotify-album, #game-icon { width: 100%; height: 100%; object-fit: cover; }
+    .art-placeholder { display: grid; place-items: center; width: 100%; height: 100%; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--steel); text-align: center; }
+    
+    .media-copy h3 { font-family: 'Cinzel', serif; font-size: 1.15rem; margin-bottom: 5px; }
+    .media-copy p { color: var(--muted); font-size: 0.9rem; }
+    
+    .progress-shell { margin-top: 12px; }
+    .progress-bar { width: 100%; height: 4px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden; }
+    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, #8f98a3, #dce1e7); transition: width 1s linear; }
+    .progress-meta { display: flex; justify-content: space-between; margin-top: 6px; color: var(--muted); font-size: 0.7rem; }
+
+    /* ══════════════════════════════════════════════════
+       9. STAND STATS (D4C EDITION)
+    ══════════════════════════════════════════════════ */
+    .stand-layout { display: grid; grid-template-columns: 240px 1fr; gap: 40px; align-items: center; margin-top: 15px; }
+    .radar-svg { width: 100%; max-width: 240px; filter: drop-shadow(0 0 15px rgba(255, 42, 122, 0.1)); animation: radarPulse 5s infinite; }
+    
+    .r-ring { fill: none; stroke: rgba(255,255,255,0.05); stroke-width: 0.8; }
+    .r-ring-outer { stroke: rgba(255,255,255,0.1); }
+    .r-axis { stroke: rgba(255,255,255,0.08); stroke-width: 0.8; }
+    .r-polygon { fill: rgba(255, 42, 122, 0.1); stroke: rgba(255, 42, 122, 0.7); stroke-width: 1.5; transform-origin: 120px 120px; }
+    .r-vertex { fill: rgba(200,210,220,0.9); }
+    .r-vertex-a { fill: #fff; filter: drop-shadow(0 0 8px var(--theme-color)); }
+    .r-label { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; fill: var(--steel); }
+    .r-pct { font-family: 'Cinzel', serif; font-size: 7px; fill: rgba(255,255,255,0.15); }
+
+    .stand-stats-list { display: flex; flex-direction: column; gap: 20px; }
+    .srow { display: grid; grid-template-columns: 50px 1fr; align-items: center; gap: 15px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .srow:last-child { border-bottom: none; padding-bottom: 0; }
+    
+    .sgrade { font-family: 'Cinzel', serif; font-weight: 900; font-size: 2.8rem; text-align: center; }
+    .g-A { color: #fff; text-shadow: 0 0 15px rgba(255, 42, 122, 0.6); }
+    .g-C { color: #565f6a; }
+    
+    .sname { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--titanium); margin-bottom: 8px; display: block; }
+    .strack { position: relative; height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; }
+    .sfill { position: absolute; left: 0; top: 0; height: 100%; width: 0; border-radius: 2px; transition: width 1.5s cubic-bezier(0.1, 0.8, 0.3, 1); }
+    .sfill-A { background: linear-gradient(90deg, rgba(255, 42, 122, 0.4), #fff); box-shadow: 0 0 12px rgba(255, 42, 122, 0.5); }
+    .sfill-C { background: linear-gradient(90deg, rgba(80,90,100,0.5), rgba(120,132,144,0.8)); }
+
+    /* ══════════════════════════════════════════════════
+       10. AUDIO TOGGLE BUTTON (⛧)
+    ══════════════════════════════════════════════════ */
+    .audio-btn {
+      position: fixed; bottom: 30px; right: 30px; z-index: 999;
+      width: 50px; height: 50px; border-radius: 50%;
+      border: 1px solid var(--line-strong); background: rgba(10, 10, 12, 0.85);
+      color: var(--silver); font-size: 28px; font-family: 'Arial', sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; backdrop-filter: blur(8px);
+      transition: all 0.3s ease; opacity: 0; transform: translateY(20px); pointer-events: none;
+    }
+    .audio-btn.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .audio-btn:hover { border-color: var(--theme-color); color: #fff; background: rgba(20, 20, 22, 0.95); box-shadow: 0 0 15px rgba(255, 42, 122, 0.4);}
+    .audio-btn.paused { opacity: 0.5; color: var(--muted); text-shadow: none; box-shadow: none;}
+    .audio-btn:not(.paused) { opacity: 1; color: var(--theme-color); text-shadow: 0 0 15px var(--theme-color); box-shadow: 0 0 15px rgba(255, 42, 122, 0.2); border-color: rgba(255, 42, 122, 0.5);}
+
+    /* ══════════════════════════════════════════════════
+       KEYFRAMES & RESPONSIVE
+    ══════════════════════════════════════════════════ */
+    @keyframes pulseText { 0% { opacity: 0.5; letter-spacing: 0.2em; text-shadow: 0 0 4px rgba(255,255,255,0.2);} 100% { opacity: 1; letter-spacing: 0.48em; text-shadow: 0 0 32px rgba(255,255,255,0.65);} }
+    @keyframes screenDrift { 0% { transform: translateX(0); } 50% { transform: translateX(8px); } 100% { transform: translateX(0); } }
+    @keyframes dustShift { 0% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-10px, 6px, 0); } 100% { transform: translate3d(0, 0, 0); } }
+    @keyframes wolfBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes sigilRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes sigilRotateReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes sigilPulse { 0%, 100% { opacity: 0.15; transform: scale(1); } 50% { opacity: 0.3; transform: scale(1.02); } }
+    @keyframes avatarFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes titlePulse { 0%, 100% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.05); } 50% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.15); } }
+    @keyframes pillFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes cornerBlink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+    @keyframes radarPulse { 0%, 100% { filter: drop-shadow(0 0 10px rgba(255, 42, 122, 0.05)); } 50% { filter: drop-shadow(0 0 25px rgba(255, 42, 122, 0.15)); } }
+
+    @media (max-width: 960px) {
+      .panel-tall { grid-column: span 12; }
+      .presence-layout { grid-template-columns: 1fr 1fr; }
+      .social-showcase { grid-template-columns: repeat(2, 1fr); }
+      .stand-layout { grid-template-columns: 1fr; justify-items: center; }
+      .radar-svg { max-width: 200px; }
+    }
+    @media (max-width: 640px) {
+      h1 { font-size: 3rem; }
+      .avatar-shell { width: 160px; height: 160px; }
+      .sigil-frame { width: 260px; height: 260px; }
+      .presence-layout { grid-template-columns: 1fr; }
+      .media-block { grid-template-columns: 1fr; text-align: center; }
+      .art-frame { margin: 0 auto; }
+      .audio-btn { bottom: 20px; right: 20px; width: 45px; height: 45px; font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Animated Background Elements -->
+<div class="noise"></div>
+<div class="edge-glow edge-glow-left"></div>
+<div class="edge-glow edge-glow-right"></div>
+
+<!-- Splash Screen -->
+<div id="splashOverlay" class="splash-overlay">
+  <button class="click-trigger" id="clickToEnter">⛧</button>
+</div>
+
+<!-- Floating Audio Toggle -->
+<button class="audio-btn paused" id="audioToggle" title="Toggle Sound">⛧</button>
+
+<div class="page" id="mainPage">
+  
+  <!-- HERO -->
+  <header class="hero frame" style="--order: 0;">
+    <div class="ctlc"></div><div class="cbrc"></div>
+    <div class="pentagram-mark" aria-hidden="true">⛧</div>
+    
+    <div class="hero-text">
+      <p class="eyebrow">therealgracehimself</p>
+      <h1>Fenrir</h1>
+      <p class="hero-subtitle">nestled haven</p>
+      <div class="hero-meta">
+        <span class="pill" id="status-pill">Summoning presence</span>
+        <span class="pill pill-soft"><span id="view-count">--</span>&nbsp;visits</span>
+      </div>
+    </div>
+    
+    <div class="hero-crest">
+      <div class="sigil-frame"><span></span><span></span><span></span></div>
+      
+      <!-- AVATAR HEXAGON (DYNAMIC) -->
+      <div class="avatar-shell">
+        <div class="avatar-fallback" id="avatar-fallback">F</div>
+        <img id="discord-avatar" class="avatar" alt="Fenrir avatar" crossorigin="anonymous" loading="lazy" style="display: none;">
+      </div>
+    </div>
+  </header>
+
+  <!-- SOCIALS -->
+  <section class="spotlight frame" style="--order: 1;">
+    <div class="ctlc"></div><div class="cbrc"></div>
+    <div class="pentagram-mark" aria-hidden="true">⛧</div>
+    <div class="section-head">
+      <p class="kicker">Signal Portals</p>
+      <h2>Reach Me</h2>
+    </div>
+    <nav class="social-showcase" aria-label="Social links">
+      <a class="social-glyph" href="https://discord.com/users/302555609491046401" target="_blank" aria-label="Discord">
+        <svg viewBox="0 0 24 24"><path d="M19.54 5.41a16.4 16.4 0 0 0-4.1-1.27l-.2.4a15.1 15.1 0 0 1 3.96 1.33 11.82 11.82 0 0 0-3.58-1.1 13.3 13.3 0 0 0-.66 1.36A14.73 14.73 0 0 0 12 5.78a14.6 14.6 0 0 0-2.96.35 13.3 13.3 0 0 0-.66-1.36 11.73 11.73 0 0 0-3.58 1.1 15.1 15.1 0 0 1 3.96-1.33l-.2-.4A16.4 16.4 0 0 0 4.46 5.4C1.9 9.26 1.2 13.02 1.55 16.72a16.72 16.72 0 0 0 5.03 2.57l1.08-1.79a10.75 10.75 0 0 1-1.7-.82l.42-.32a11.92 11.92 0 0 0 11.25 0l.42.32a10.75 10.75 0 0 1-1.7.82l1.08 1.79a16.7 16.7 0 0 0 5.03-2.57c.4-4.28-.67-8.01-2.92-11.31ZM8.94 14.47c-1.1 0-2-.98-2-2.19s.88-2.2 2-2.2 2 .98 2 2.2-.9 2.19-2 2.19Zm6.12 0c-1.1 0-2-.98-2-2.19s.9-2.2 2-2.2 2 .98 2 2.2-.88 2.19-2 2.19Z"/></svg>
+        <span class="social-name">Discord</span>
+      </a>
+      <a class="social-glyph" href="https://www.instagram.com/50zb" target="_blank" aria-label="Instagram">
+        <svg viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.76 5.76 0 0 1 22 7.75v8.5A5.76 5.76 0 0 1 16.25 22h-8.5A5.76 5.76 0 0 1 2 16.25v-8.5A5.76 5.76 0 0 1 7.75 2Zm0 1.8A3.96 3.96 0 0 0 3.8 7.75v8.5a3.96 3.96 0 0 0 3.95 3.95h8.5a3.96 3.96 0 0 0 3.95-3.95v-8.5a3.96 3.96 0 0 0-3.95-3.95Zm8.96 1.34a1.08 1.08 0 1 1 0 2.16 1.08 1.08 0 0 1 0-2.16ZM12 6.4A5.6 5.6 0 1 1 6.4 12 5.6 5.6 0 0 1 12 6.4Zm0 1.8A3.8 3.8 0 1 0 15.8 12 3.8 3.8 0 0 0 12 8.2Z"/></svg>
+        <span class="social-name">Instagram</span>
+      </a>
+      <a class="social-glyph" href="https://twitter.com/0yld2" target="_blank" aria-label="Twitter">
+        <svg viewBox="0 0 24 24"><path d="M18.9 2H22l-6.77 7.74L23 22h-6.1l-4.76-6.22L6.69 22H3.58l7.24-8.27L1 2h6.25l4.3 5.69L18.9 2Zm-1.09 18.14h1.72L6.31 3.77H4.46Z"/></svg>
+        <span class="social-name">X / Twitter</span>
+      </a>
+      <a class="social-glyph" href="https://tellonym.me/coloryournight" target="_blank" aria-label="Tellonym">
+        <svg viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2Zm1.2 2v11.5L7.35 15H20V5Z"/></svg>
+        <span class="social-name">Tellonym</span>
+      </a>
+    </nav>
+  </section>
+
+  <!-- PANELS -->
+  <div class="panel-grid">
+    <!-- Presence -->
+    <article class="panel panel-wide" style="--order: 2;">
+      <div class="ctlc"></div><div class="cbrc"></div><div class="pentagram-mark" aria-hidden="true">⛧</div>
+      <div class="section-head"><p class="kicker">Presence</p><h2>Live Presence</h2></div>
+      <div class="presence-layout">
+        <div class="metric-block"><p class="stat-label">Current mood</p><p class="display-line" id="dynamic-mood" style="font-size: 0.95rem;">Loading aura…</p></div>
+        <div class="metric-block"><p class="stat-label">Local time</p><p class="display-line" id="clock">--:-- --</p></div>
+        <div class="metric-block"><p class="stat-label">Date</p><p class="display-line display-line-small" id="full-date">--</p></div>
+      </div>
+    </article>
+
+    <!-- Spotify -->
+    <article class="panel panel-tall" style="--order: 3;">
+      <div class="ctlc"></div><div class="cbrc"></div><div class="pentagram-mark" aria-hidden="true">⛧</div>
+      <div class="section-head"><p class="kicker">Now Playing</p><h2>Spotify Relay</h2></div>
+      <div class="media-block">
+        <div class="art-frame"><div class="art-placeholder" id="spotify-placeholder">No signal</div><img id="spotify-album" alt="album art" loading="lazy" style="display: none;"></div>
+        <div class="media-copy">
+          <h3 id="spotify-title">Awaiting transmission</h3>
+          <p id="spotify-artist">Silence fills the hall</p>
+          <div class="progress-shell" id="spotify-progress-shell" style="display: none;">
+            <div class="progress-bar"><div class="progress-fill" id="spotify-progress-fill"></div></div>
+            <div class="progress-meta"><span id="spotify-time-current">0:00</span><span id="spotify-time-total">0:00</span></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Game Activity -->
+    <article class="panel panel-tall" style="--order: 4;">
+      <div class="ctlc"></div><div class="cbrc"></div><div class="pentagram-mark" aria-hidden="true">⛧</div>
+      <div class="section-head"><p class="kicker">Activity</p><h2>Current Hunt</h2></div>
+      <div class="media-block">
+        <div class="art-frame"><div class="art-placeholder" id="game-placeholder">Dormant</div><img id="game-icon" alt="Game art" loading="lazy" style="display: none;"></div>
+        <div class="media-copy"><h3 id="game-title">No manifestation</h3><p id="game-details">The hunt sleeps, but never dies.</p></div>
+      </div>
+    </article>
+
+    <!-- STAND STATS (D4C) -->
+    <article class="panel panel-wide" style="--order: 5;">
+      <div class="ctlc"></div><div class="cbrc"></div><div class="pentagram-mark" aria-hidden="true">⛧</div>
+      <div class="stand-wrapper">
+        <div class="section-head"><p class="kicker">Stand</p><h2>D4C Signature</h2></div>
+        
+        <div class="stand-layout">
+          <div class="stand-radar">
+            <svg class="radar-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Rings -->
+              <polygon points="120,32 208,120 120,208 32,120" class="r-ring r-ring-outer"/>
+              <polygon points="120,54 186,120 120,186 54,120" class="r-ring"/>
+              <polygon points="120,76 164,120 120,164 76,120" class="r-ring"/>
+              <polygon points="120,98 142,120 120,142 98,120" class="r-ring"/>
+              <!-- Axes -->
+              <line x1="120" y1="32" x2="120" y2="208" class="r-axis"/>
+              <line x1="32" y1="120" x2="208" y2="120" class="r-axis"/>
+              <text x="167" y="117" class="r-pct">75</text><text x="145" y="117" class="r-pct">50</text><text x="123" y="117" class="r-pct">25</text>
+              
+              <!-- D4C Stats Polygon: Power:A(92), Speed:A(92), Range:C(55), Precision:A(92) -->
+              <polygon id="r-data" points="120,39 201,120 120,168 39,120" class="r-polygon"/>
+              <circle cx="120" cy="39" r="5.5" class="r-vertex-a"/> <!-- Power -->
+              <circle cx="201" cy="120" r="5.5" class="r-vertex-a"/> <!-- Speed -->
+              <circle cx="120" cy="168" r="3.5" class="r-vertex"/>   <!-- Range -->
+              <circle cx="39" cy="120" r="5.5" class="r-vertex-a"/>  <!-- Precision -->
+              
+              <text x="120" y="21" text-anchor="middle" class="r-label">Power</text>
+              <text x="220" y="124" text-anchor="start" class="r-label">Speed</text>
+              <text x="120" y="229" text-anchor="middle" class="r-label">Range</text>
+              <text x="20" y="124" text-anchor="end" class="r-label r-label-a">Prec.</text>
+            </svg>
+          </div>
+          
+          <div class="stand-stats-list" id="stat-list">
+            <div class="srow" data-fill="92"><span class="sgrade g-A">A</span><div class="sinfo"><span class="sname">Precision</span><div class="strack"><div class="sfill sfill-A"></div></div></div></div>
+            <div class="srow" data-fill="92"><span class="sgrade g-A">A</span><div class="sinfo"><span class="sname">Power</span><div class="strack"><div class="sfill sfill-A"></div></div></div></div>
+            <div class="srow" data-fill="92"><span class="sgrade g-A">A</span><div class="sinfo"><span class="sname">Speed</span><div class="strack"><div class="sfill sfill-A"></div></div></div></div>
+            <div class="srow" data-fill="55"><span class="sgrade g-C">C</span><div class="sinfo"><span class="sname">Range</span><div class="strack"><div class="sfill sfill-C"></div></div></div></div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  
+  /* ── 1. Splash Screen & Music Logic ── */
+  const splash = document.getElementById('splashOverlay');
+  const page = document.getElementById('mainPage');
+  const clickBtn = document.getElementById('clickToEnter');
+  const audioBtn = document.getElementById('audioToggle');
+  
+  let bgMusic = new Audio('SpotiDown.App - Veridis Quo - Daft Punk.mp3');
+  bgMusic.loop = true;
+  bgMusic.volume = 0.5;
+
+  function enterSite() {
+    splash.classList.add('fade-out');
+    page.classList.add('reveal-entrance');
+    audioBtn.classList.add('visible');
+    
+    bgMusic.play().then(() => {
+      audioBtn.classList.remove('paused');
+    }).catch(err => console.warn("Audio autoplay prevented", err));
+
+    setTimeout(() => { splash.style.display = 'none'; }, 1200);
+  }
+
+  clickBtn.addEventListener('click', enterSite);
+  splash.addEventListener('click', (e) => { if(e.target === splash) enterSite(); });
+
+  audioBtn.addEventListener('click', () => {
+    if (bgMusic.paused) {
+      bgMusic.play(); audioBtn.classList.remove('paused');
+    } else {
+      bgMusic.pause(); audioBtn.classList.add('paused');
+    }
+  });
+
+  /* ── 2. Stand Stats Animation on Scroll ── */
+  const statList = document.getElementById('stat-list');
+  const observer = new IntersectionObserver((entries) => {
+    if(entries[0].isIntersecting) {
+      document.querySelectorAll('#stat-list .srow').forEach((row, idx) => {
+        const fillDiv = row.querySelector('.sfill');
+        const pct = row.dataset.fill;
+        if (fillDiv && pct) {
+          setTimeout(() => { fillDiv.style.width = pct + '%'; }, 200 + (idx * 150));
+        }
+      });
+      observer.disconnect();
+    }
+  }, { threshold: 0.5 });
+  observer.observe(statList);
+
+  /* ── 3. Clock Formatting ── */
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    document.getElementById('full-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  }
+  setInterval(updateClock, 1000); updateClock();
+
+  /* ── 4. D4C Quotes ── */
+  const d4cQuotes = [
+    "My heart and actions are utterly unclouded. They are all those of 'Justice'.",
+    "Suppose that you were sitting down at this table. The napkins are in front of you...",
+    "Dirty Deeds Done Dirt Cheap.",
+    "I have taken the first napkin!",
+    "D4C... Love Train."
+  ];
+
+  /* ── 5. Discord Presence (Lanyard API) - FIXED AVATAR ── */
+  const USER_ID = '302555609491046401'; 
+  
+  function formatTime(ms) {
+    if (!ms || ms < 0) return '0:00';
+    const s = Math.floor(ms / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  let spotifyData = null;
+  const avatarImg = document.getElementById('discord-avatar');
+  const avatarFallback = document.getElementById('avatar-fallback');
+
+  async function fetchPresence() {
+    try {
+      const res = await fetch(`https://api.lanyard.rest/v1/users/${USER_ID}`);
+      const { data } = await res.json();
+      if (!data) return;
+
+      // ── DYNAMIC DISCORD AVATAR FIX ──
+      const user = data.discord_user;
+      if (user && user.avatar) {
+        const ext = user.avatar.startsWith('a_') ? 'gif' : 'png';
+        const newSrc = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=256`;
+        if (avatarImg.src !== newSrc) {
+          avatarImg.src = newSrc;
+        }
+        avatarImg.style.display = 'block';
+        avatarFallback.classList.remove('show');
+      } else {
+        avatarImg.style.display = 'none';
+        avatarFallback.classList.add('show');
+      }
+      
+      // Status
+      const statusMap = { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline' };
+      const statusPill = document.getElementById('status-pill');
+      statusPill.textContent = statusMap[data.discord_status] || 'Offline';
+      statusPill.dataset.status = data.discord_status || 'offline';
+
+      // Custom Status / Mood
+      const customActivity = data.activities.find(a => a.type === 4);
+      document.getElementById('dynamic-mood').textContent = customActivity?.state || d4cQuotes[Math.floor(Math.random() * d4cQuotes.length)];
+
+      // Spotify
+      spotifyData = data.spotify;
+      if (spotifyData) {
+        document.getElementById('spotify-title').textContent = spotifyData.song;
+        document.getElementById('spotify-artist').textContent = spotifyData.artist;
+        document.getElementById('spotify-album').src = spotifyData.album_art_url;
+        document.getElementById('spotify-album').style.display = 'block';
+        document.getElementById('spotify-placeholder').style.display = 'none';
+        document.getElementById('spotify-progress-shell').style.display = 'block';
+      } else {
+        document.getElementById('spotify-title').textContent = 'No track playing';
+        document.getElementById('spotify-artist').textContent = 'Only static remains.';
+        document.getElementById('spotify-album').style.display = 'none';
+        document.getElementById('spotify-placeholder').style.display = 'grid';
+        document.getElementById('spotify-progress-shell').style.display = 'none';
+      }
+
+      // Game Activity
+      const gameData = data.activities.find(a => a.type === 0);
+      if (gameData) {
+        document.getElementById('game-title').textContent = gameData.name;
+        document.getElementById('game-details').textContent = gameData.details || gameData.state || 'In session';
+        
+        let imgUrl = '';
+        if (gameData.assets?.large_image) {
+          const imgId = gameData.assets.large_image;
+          imgUrl = imgId.startsWith('mp:') ? `https://media.discordapp.net/${imgId.slice(3)}` : `https://cdn.discordapp.com/app-assets/${gameData.application_id}/${imgId}.png`;
+          document.getElementById('game-icon').src = imgUrl;
+          document.getElementById('game-icon').style.display = 'block';
+          document.getElementById('game-placeholder').style.display = 'none';
+        }
+      } else {
+        document.getElementById('game-title').textContent = 'No manifestation';
+        document.getElementById('game-details').textContent = 'The hunt sleeps, but never dies.';
+        document.getElementById('game-icon').style.display = 'none';
+        document.getElementById('game-placeholder').style.display = 'grid';
+      }
+
+    } catch (err) {
+      console.error("Lanyard API Error:", err);
+    }
+  }
+
+  // Spotify Progress Loop
+  setInterval(() => {
+    if (spotifyData && spotifyData.timestamps) {
+      const start = spotifyData.timestamps.start, end = spotifyData.timestamps.end;
+      const current = Date.now() - start, total = end - start;
+      const pct = Math.min(100, Math.max(0, (current / total) * 100));
+      document.getElementById('spotify-progress-fill').style.width = `${pct}%`;
+      document.getElementById('spotify-time-current').textContent = formatTime(current);
+      document.getElementById('spotify-time-total').textContent = formatTime(total);
+    }
+  }, 1000);
+
+  fetchPresence();
+  setInterval(fetchPresence, 10000);
+
+  // Views Counter
+  fetch('https://api.counterapi.dev/v1/fenrir-hub/visits/up')
+    .then(res => res.json())
+    .then(data => { document.getElementById('view-count').textContent = data.count; })
+    .catch(() => { document.getElementById('view-count').textContent = '777'; });
+
+});
+</script>
+</body>
+</html>
